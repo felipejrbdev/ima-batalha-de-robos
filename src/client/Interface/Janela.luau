@@ -64,7 +64,7 @@ function Janela.nova(pai: Instance, nome: string, titulo: string, icone: string,
 	faixa.Position = UDim2.fromOffset(0, 0)
 	local fechar = Tema.botao({
 		Name = "BotaoFechar",
-		Texto = "X",
+		Texto = "",
 		Cor = Tema.Cor.Vermelho,
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, 10, 0, -10),
@@ -73,6 +73,7 @@ function Janela.nova(pai: Instance, nome: string, titulo: string, icone: string,
 		ZIndex = 20,
 		Parent = painel,
 	})
+	require(script.Parent.Arte).icone(fechar, "Fechar", 0.5, 0.5, 0.55, Color3.new(1, 1, 1))
 	local conteudo = criar("Frame", {
 		Name = "Conteudo",
 		Position = UDim2.fromOffset(16, 64),

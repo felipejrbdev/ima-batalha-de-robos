@@ -5,17 +5,18 @@
 
 local TweenService = game:GetService("TweenService")
 
+local Arte = require(script.Parent.Arte)
 local Tema = {}
 
 -- Paleta branco-acinzentada (predominantemente branca), com amarelo só como destaque.
 Tema.Cor = {
-	Fundo = Color3.fromRGB(240, 241, 244), -- painéis
-	FundoClaro = Color3.fromRGB(252, 252, 253), -- botões / cartões
-	FundoEscuro = Color3.fromRGB(214, 218, 225), -- trilhos de barras, áreas internas
-	Borda = Color3.fromRGB(160, 166, 178), -- contornos
-	Amarelo = Color3.fromRGB(246, 190, 44),
+	Fundo = Color3.fromRGB(230, 234, 214), -- painéis
+	FundoClaro = Color3.fromRGB(245, 244, 222), -- botões / cartões
+	FundoEscuro = Color3.fromRGB(174, 201, 190), -- trilhos de barras, áreas internas
+	Borda = Color3.fromRGB(49, 82, 82), -- contornos
+	Amarelo = Color3.fromRGB(255, 179, 81),
 	AmareloEscuro = Color3.fromRGB(214, 156, 30),
-	Texto = Color3.fromRGB(46, 50, 62),
+	Texto = Color3.fromRGB(26, 49, 54),
 	TextoSuave = Color3.fromRGB(116, 122, 136),
 	ContornoTexto = Color3.fromRGB(255, 255, 255),
 	Verde = Color3.fromRGB(96, 196, 86),
@@ -26,7 +27,7 @@ Tema.Cor = {
 	Dinheiro = Color3.fromRGB(214, 150, 20),
 }
 
-Tema.Fonte = Enum.Font.FredokaOne
+Tema.Fonte = Enum.Font.GothamBold
 
 type Props = { [string]: any }
 
@@ -148,9 +149,7 @@ function Tema.botao(props: Props): TextButton
 			(b :: any)[k] = v
 		end
 	end
-	Tema.cantos(b, 8)
-	Tema.contorno(b, Tema.Cor.Borda, 3)
-	Tema.gradiente(b, 0.12, 0.2)
+	Arte.superficie(b, cor, 6)
 	criar("UITextSizeConstraint", { Name = "LimiteTexto", MaxTextSize = props.Max or 24, Parent = b })
 	criar("UIStroke", { Name = "ContornoTexto", Thickness = 1.5, Transparency = 0.2, Color = Tema.Cor.ContornoTexto, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual, Parent = b })
 	local escala = criar("UIScale", { Name = "EscalaClique", Parent = b })
@@ -175,7 +174,7 @@ function Tema.faixaTitulo(pai: Instance, texto: string, icone: string?): Frame
 	local f = criar("Frame", {
 		Name = "FaixaTitulo",
 		Size = UDim2.new(1, 0, 0, 52),
-		BackgroundColor3 = Tema.Cor.FundoClaro,
+		BackgroundColor3 = Color3.fromRGB(36, 83, 85),
 		BorderSizePixel = 0,
 		Parent = pai,
 	})
@@ -187,7 +186,8 @@ function Tema.faixaTitulo(pai: Instance, texto: string, icone: string?): Frame
 	Tema.cantos(filete, 2)
 	Tema.texto({
 		Name = "Titulo",
-		Text = (icone and (icone .. "  ") or "") .. texto,
+		Text = texto,
+		TextColor3 = Color3.fromRGB(241, 244, 221),
 		Position = UDim2.fromOffset(18, 6),
 		Size = UDim2.new(1, -80, 1, -12),
 		Max = 32,
