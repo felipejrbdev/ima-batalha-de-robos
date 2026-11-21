@@ -23,7 +23,7 @@ local function regiao(id: string?): any
 	return nil
 end
 
-local FONTE = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+local FONTE = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold)
 
 -- texto na própria barreira (frente e verso): nome pequeno em cima, preço grande e verde embaixo
 local function textoBarreira(b: BasePart, r: any)

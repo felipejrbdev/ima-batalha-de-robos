@@ -8,7 +8,7 @@ local RunService = game:GetService("RunService")
 
 local Textos = require(script.Parent:WaitForChild("Interface"):WaitForChild("Textos"))
 
-local FONTE = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+local FONTE = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold)
 local AMPLITUDE = 0.7 -- studs para cima/baixo
 local PERIODO = 4.2
 local INCLINACAO_MAX = math.rad(2)

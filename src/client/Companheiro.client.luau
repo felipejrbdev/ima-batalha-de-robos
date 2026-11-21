@@ -31,7 +31,7 @@ local SOM_IMPACTO = "rbxassetid://73017470510324"
 local SOM_BIP = "rbxassetid://123706248186360"
 local RAIO_TONEL = 4.2 -- distância do centro do tonel para socar (tonel tem raio ~2)
 local Textos = require(script.Parent:WaitForChild("Interface"):WaitForChild("Textos"))
-local FONTE = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+local FONTE = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold)
 
 local pasta = Instance.new("Folder")
 pasta.Name = "Companheiros"

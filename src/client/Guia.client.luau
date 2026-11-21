@@ -22,7 +22,7 @@ local Estado = require(Interface:WaitForChild("Estado"))
 local Textos = require(Interface:WaitForChild("Textos"))
 
 local jogador = Players.LocalPlayer
-local FONTE = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+local FONTE = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold)
 
 -- ===== linha até o destino (Beams encadeados no chão, com pulsos de luz correndo para lá) =====
 local COR_LINHA = Color3.fromRGB(255, 200, 50)
@@ -302,15 +302,24 @@ local textoSeta = Instance.new("TextLabel")
 textoSeta.Name = "Texto"
 textoSeta.Position = UDim2.fromOffset(58, 6)
 textoSeta.Size = UDim2.new(1, -58, 1, -12)
-textoSeta.BackgroundTransparency = 1
+textoSeta.BackgroundTransparency = 0.1
+textoSeta.BackgroundColor3 = Color3.fromRGB(26, 49, 54)
+local curva = Instance.new("UICorner")
+curva.CornerRadius = UDim.new(0, 6)
+curva.Parent = textoSeta
+local margem = Instance.new("UIPadding")
+margem.PaddingLeft = UDim.new(0, 9)
+margem.PaddingRight = UDim.new(0, 9)
+margem.Parent = textoSeta
 textoSeta.FontFace = FONTE
 textoSeta.TextScaled = true
 textoSeta.TextXAlignment = Enum.TextXAlignment.Left
 textoSeta.TextColor3 = Color3.new(1, 1, 1)
 textoSeta.Parent = seta
 local stTexto = Instance.new("UIStroke")
-stTexto.Thickness = 3
-stTexto.Color = Color3.fromRGB(40, 28, 20)
+stTexto.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+stTexto.Thickness = 1.5
+stTexto.Color = Color3.fromRGB(225, 178, 95)
 stTexto.Parent = textoSeta
 
 local function apontarBotao(nome: string?, chave: string?)
