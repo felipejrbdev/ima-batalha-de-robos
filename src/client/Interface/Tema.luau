@@ -10,7 +10,7 @@ local Tema = {}
 
 -- Paleta branco-acinzentada (predominantemente branca), com amarelo só como destaque.
 Tema.Cor = {
-	Fundo = Color3.fromRGB(230, 234, 214), -- painéis
+	Fundo = Color3.fromRGB(255, 249, 237), -- painéis
 	FundoClaro = Color3.fromRGB(245, 244, 222), -- botões / cartões
 	FundoEscuro = Color3.fromRGB(174, 201, 190), -- trilhos de barras, áreas internas
 	Borda = Color3.fromRGB(49, 82, 82), -- contornos
@@ -110,9 +110,7 @@ function Tema.painel(props: Props): Frame
 			(f :: any)[k] = v
 		end
 	end
-	Tema.cantos(f, 10)
-	Tema.contorno(f, Tema.Cor.Borda, 3)
-	Tema.gradiente(f, 0.06, 0.18)
+	Arte.superficie(f, f.BackgroundColor3, 10)
 	if props.Rebites ~= false then
 		for i, pos in { UDim2.new(0, 7, 0, 7), UDim2.new(1, -7, 0, 7), UDim2.new(0, 7, 1, -7), UDim2.new(1, -7, 1, -7) } do
 			local r = criar("Frame", {
@@ -178,9 +176,8 @@ function Tema.faixaTitulo(pai: Instance, texto: string, icone: string?): Frame
 		BorderSizePixel = 0,
 		Parent = pai,
 	})
-	Tema.cantos(f, 10)
-	Tema.contorno(f, Tema.Cor.Borda, 3)
-	Tema.gradiente(f, 0.1, 0.08)
+	Arte.superficie(f, Color3.fromRGB(43, 49, 50), 8)
+	Arte.listras(f, true, false, 8)
 	-- filete amarelo discreto como destaque
 	local filete = criar("Frame", { Name = "FileteDestaque", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 14, 1, -4), Size = UDim2.new(0, 120, 0, 4), BackgroundColor3 = Tema.Cor.Amarelo, BorderSizePixel = 0, Parent = f })
 	Tema.cantos(filete, 2)

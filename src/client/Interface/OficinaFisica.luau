@@ -31,7 +31,7 @@ local OficinaFisica = {}
 -- ===== Visual =====
 local FONTE = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold)
 local COR = {
-	Creme = Color3.fromRGB(230, 234, 214),
+	Creme = Color3.fromRGB(255, 249, 237),
 	Borda = Color3.fromRGB(26, 49, 54),
 	Laranja = Color3.fromRGB(246, 140, 30),
 	Parafuso = Color3.fromRGB(168, 160, 154),
@@ -330,8 +330,10 @@ local ultimoRobo: number? = nil
 
 local function caixa(pai: Instance, nome: string, pos: UDim2, tam: UDim2, cor: Color3?, raio: number?): Frame
 	local f = criar("Frame", { Name = nome, Position = pos, Size = tam, BackgroundColor3 = cor or COR.Creme, ZIndex = 2, Parent = pai })
-	Tema.cantos(f, raio or 14)
-	criar("UIStroke", { Thickness = 3, Color = COR.Borda, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = f })
+	require(script.Parent.Arte).superficie(f, cor or COR.Creme, raio or 10)
+	if nome == "Titulo" or nome == "PainelAtributos" then
+		require(script.Parent.Arte).listras(f, true, false, 6)
+	end
 	return f
 end
 

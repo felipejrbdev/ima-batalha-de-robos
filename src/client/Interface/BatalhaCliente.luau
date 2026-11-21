@@ -34,7 +34,7 @@ local ESCALA_ROBO = 1.6
 local SOM_IMPACTO = "rbxassetid://73017470510324"
 local FONTE = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold)
 local COR = {
-	Creme = Color3.fromRGB(230, 234, 214),
+	Creme = Color3.fromRGB(255, 249, 237),
 	Borda = Color3.fromRGB(26, 49, 54),
 	Texto = Color3.fromRGB(32, 30, 34),
 	Laranja = Color3.fromRGB(246, 150, 40),
@@ -98,12 +98,8 @@ end
 
 local function painel(pai: Instance, nome: string, pos: UDim2, tam: UDim2, ancora: Vector2?): Frame
 	local f = criar("Frame", { Name = nome, AnchorPoint = ancora or Vector2.zero, Position = pos, Size = tam, BackgroundColor3 = COR.Creme, ZIndex = 2, Parent = pai })
-	Tema.cantos(f, 14)
-	Tema.contorno(f, COR.Borda, 4)
-	criar("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(206, 223, 212)), Parent = f })
-	local c = criar("Frame", { Name = "CantoLaranja", Position = UDim2.fromOffset(-5, -5), Size = UDim2.fromOffset(40, 22), BackgroundColor3 = COR.Laranja, ZIndex = 3, Parent = f })
-	Tema.cantos(c, 8)
-	Tema.contorno(c, COR.Borda, 3)
+	require(script.Parent.Arte).superficie(f, COR.Creme, 10)
+	require(script.Parent.Arte).listras(f, true, true, 6)
 	return f
 end
 
