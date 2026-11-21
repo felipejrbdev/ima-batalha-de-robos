@@ -227,7 +227,7 @@ end
 local function criarMissaoAtual(tela: ScreenGui)
 	-- esboço: topo direito, ao lado da lista de jogadores (borda direita em x=1713)
 	local img = Imagens.MissaoAtual
-	local LARG_MISSAO = 270 -- menor que o card do jogador (deEsboco(489) ≈ 326)
+	local LARG_MISSAO = 285
 	local card = botaoImagem(tela, "MissaoAtual", img, LARG_MISSAO, Vector2.new(1, 0), UDim2.new(1, -180, 0, -36), function()
 		-- Alinhado à tabela de jogadores do Roblox (colada na direita: 4 px da borda, 166 px de largura,
 		-- nomes começando em y≈22 da tela): topo do card na mesma altura, borda direita 10 px à esquerda dela.
@@ -239,7 +239,7 @@ local function criarMissaoAtual(tela: ScreenGui)
 	local largura = LARG_MISSAO
 	local f = largura / W
 	local tamanho = math.floor(40 * f / 0.70 + 0.5) -- altura das maiúsculas do texto de exemplo ≈ 40 px da imagem
-	local FONTE = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold, Enum.FontStyle.Italic)
+	local FONTE = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold)
 	local function linha(nome: string, x0: number, x1: number, alinhar: Enum.TextXAlignment): TextLabel
 		return criar("TextLabel", {
 			Name = nome,
@@ -253,8 +253,8 @@ local function criarMissaoAtual(tela: ScreenGui)
 			Parent = card,
 		}, { criar("UITextSizeConstraint", { Name = "LimiteTexto", MaxTextSize = tamanho }) })
 	end
-	local texto = linha("Objetivo", 402, 800, Enum.TextXAlignment.Left)
-	local numero = linha("Progresso", 805, 895, Enum.TextXAlignment.Right)
+	local texto = linha("Objetivo", 373, 833, Enum.TextXAlignment.Left)
+	local numero = linha("Progresso", 837, 966, Enum.TextXAlignment.Right)
 	numero.TextColor3 = Color3.fromRGB(253, 186, 30)
 	local COR_NUMERO = numero.TextColor3
 	local animando = false -- enquanto risca a missão concluída, não troca o texto
@@ -265,11 +265,11 @@ local function criarMissaoAtual(tela: ScreenGui)
 		local m = Estado.dados and Estado.dados.Missao
 		if not m then
 			texto.Text = Estado.dados and Textos.t("MissaoFim") or ""
-			texto.Size = UDim2.fromScale((895 - 402) / W, 64 / H)
+			texto.Size = UDim2.fromScale((966 - 373) / W, 64 / H)
 			numero.Text = ""
 			return
 		end
-		texto.Size = UDim2.fromScale((800 - 402) / W, 64 / H)
+		texto.Size = UDim2.fromScale((833 - 373) / W, 64 / H)
 		texto.Text = m.Arg and Textos.t(m.Chave, m.Arg) or Textos.t(m.Chave)
 		numero.Text = string.format("%d / %d", math.min(m.Progresso or 0, m.Meta), m.Meta)
 	end
@@ -365,7 +365,7 @@ function HUD.iniciar()
 	-- Textos com Montserrat Heavy (a mais parecida com a fonte do desenho, entre as do Roblox),
 	-- no mesmo tamanho das letras da imagem (medido pela altura das maiúsculas).
 	local IMG_L, IMG_A = Imagens.CartaoJogador.Tamanho.X, Imagens.CartaoJogador.Tamanho.Y
-	local LARG = deEsboco(489) -- largura do retângulo "AVATAR" no esboço
+	local LARG = deEsboco(550)
 	local f = LARG / IMG_L -- px de tela por px da imagem
 	local bloco = criar("Frame", { Name = "BlocoJogador", AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(18 / 1920, 1058 / 1080), Size = UDim2.fromOffset(LARG, LARG * IMG_A / IMG_L), BackgroundTransparency = 1, Parent = tela })
 	Tema.escalarComTela(criar("UIScale", { Name = "EscalaTela", Parent = bloco }))
@@ -390,11 +390,16 @@ function HUD.iniciar()
 	-- camada da frente: a imagem do card
 	local cartao = criar("ImageLabel", { Name = "CartaoJogador", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = "", ScaleType = Enum.ScaleType.Fit, ZIndex = 2, Parent = bloco })
 
-	Arte.superficie(cartao, Color3.fromRGB(230, 235, 213), 10)
+	Arte.superficie(cartao, Color3.fromRGB(255, 249, 237), 12)
+	Arte.listras(cartao, true, true, 7)
+	Arte.listras(cartao, false, false, 7)
+	local nivelFundo = criar("Frame", { Name = "EtiquetaNivel", Position = UDim2.fromScale(0.375, 0.30), Size = UDim2.fromScale(0.20, 0.122), BackgroundColor3 = Color3.fromRGB(43, 70, 72), BorderSizePixel = 0, ZIndex = 2, Parent = cartao })
+	Tema.cantos(nivelFundo, 4)
+	criar("Frame", { Name = "Divisoria", Position = UDim2.fromScale(0.36, 0.63), Size = UDim2.fromScale(0.60, 0.008), BackgroundColor3 = Color3.fromRGB(155, 151, 143), BorderSizePixel = 0, ZIndex = 2, Parent = cartao })
 	fundoAvatar.ZIndex = 3
 	avatar.ZIndex = 3
-	Arte.icone(cartao, "Robux", 0.423, 0.75, 0.15, Color3.fromRGB(156, 98, 31))
-	Arte.icone(cartao, "Cabeca", 0.74, 0.75, 0.15, Color3.fromRGB(36, 83, 85))
+	Arte.icone(cartao, "Moeda", 0.423, 0.75, 0.19, Color3.fromRGB(156, 98, 31))
+	Arte.icone(cartao, "Robo", 0.74, 0.75, 0.19, Color3.fromRGB(36, 83, 85))
 	-- texto no tamanho da imagem: recebe a altura da maiúscula (topo/base em px da imagem)
 	local FONTE = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
 	local PROPORCAO_MAIUSCULA = 0.70 -- altura da maiúscula / TextSize na Montserrat
@@ -421,7 +426,7 @@ function HUD.iniciar()
 	local ESQ, DIR = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
 
 	textoNaImagem("NomeJogador", jogador.DisplayName, 386, 915, 45, 101, ESQ)
-	rotuloNivel = textoNaImagem("Nivel", Textos.t("Nivel", 1), 398, 580, 137, 161, ESQ, Color3.fromRGB(39, 65, 67)) -- sobre a etiqueta escura
+	rotuloNivel = textoNaImagem("Nivel", Textos.t("Nivel", 1), 393, 580, 134, 164, Enum.TextXAlignment.Center, Color3.new(1, 1, 1))
 	rotuloDivisaoZona = textoNaImagem("DivisaoZona", "", 672, 905, 142, 160, ESQ, Color3.fromRGB(110, 114, 128))
 
 	-- XP: a barra escura já está desenhada no card; o jogo pinta o trilho e o preenchimento amarelo por cima
@@ -444,7 +449,7 @@ function HUD.iniciar()
 	end)
 
 	-- ===== Botões de navegação (posições e tamanhos do esboço 1920x1080) =====
-	local LARG_BARRA = deEsboco(275)
+	local LARG_BARRA = deEsboco(310)
 	local ESQ, DIR = Vector2.new(0, 0.5), Vector2.new(1, 0.5)
 	-- esquerda, abaixo do chat do Roblox (ícone à direita)
 	botaoImagem(tela, "Oficina", Imagens.BotaoOficina, LARG_BARRA, ESQ, UDim2.fromScale(18 / 1920, 508 / 1080), function()
@@ -469,7 +474,7 @@ function HUD.iniciar()
 	rotuloLocal = criar("TextLabel", {
 		Name = "LocalAtual",
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 6),
+		Position = UDim2.new(0.5, 0, 0, math.max(-32, 8 - game:GetService("GuiService"):GetGuiInset().Y)),
 		Size = UDim2.fromOffset(250, 34),
 		BackgroundColor3 = Color3.fromRGB(31, 43, 49),
 		Font = Enum.Font.GothamBold,
@@ -478,16 +483,9 @@ function HUD.iniciar()
 		TextColor3 = Color3.new(1, 1, 1),
 		Parent = tela,
 	}, { criar("UITextSizeConstraint", { MaxTextSize = 19 }) })
-	Tema.cantos(rotuloLocal, 5)
-	Tema.contorno(rotuloLocal, Color3.fromRGB(93, 110, 116), 2)
-	for _, lado in { 0, 1 } do
-		criar("Frame", {
-			AnchorPoint = Vector2.new(lado, 0.5),
-			Position = UDim2.new(lado, lado == 0 and 6 or -6, 0.5, 0),
-			Size = UDim2.fromOffset(4, 15), BorderSizePixel = 0,
-			BackgroundColor3 = Color3.fromRGB(255, 184, 54), Parent = rotuloLocal,
-		})
-	end
+	Arte.superficie(rotuloLocal, Color3.fromRGB(45, 46, 49), 7)
+	Arte.listras(rotuloLocal, false, false, 11)
+	Arte.listras(rotuloLocal, true, true, 11)
 	Tema.escalarComTela(criar("UIScale", { Name = "EscalaTela", Parent = rotuloLocal }))
 	-- configurações: círculo no canto inferior direito
 	botaoImagem(tela, "Configuracoes", Imagens.BotaoConfiguracoes, deEsboco(130), Vector2.new(0.5, 0.5), UDim2.fromScale(1800 / 1920, 985 / 1080), function()
