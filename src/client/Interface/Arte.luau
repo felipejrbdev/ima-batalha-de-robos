@@ -2,10 +2,11 @@
 -- Placas esmaltadas, encaixes e pictogramas da oficina. Todas as formas são
 -- relativas ao controle que as contém e os rótulos continuam no painel.
 local Arte = {}
-local tinta = Color3.fromRGB(26, 49, 54)
-local petroleo = Color3.fromRGB(36, 83, 85)
-local esmalte = Color3.fromRGB(240, 239, 218)
-local cobre = Color3.fromRGB(255, 179, 81)
+local Icones = require(script.Parent.IconesOficina)
+local tinta = Color3.fromRGB(33, 34, 35)
+local petroleo = Color3.fromRGB(43, 101, 99)
+local esmalte = Color3.fromRGB(255, 249, 237)
+local cobre = Color3.fromRGB(255, 172, 37)
 local gelo = Color3.fromRGB(152, 218, 198)
 
 local function canto(obj: GuiObject, raio: number)
@@ -66,6 +67,7 @@ function Arte.icone(pai: GuiObject, id: string, x: number, y: number, altura: nu
 	aspecto.DominantAxis = Enum.DominantAxis.Height
 	aspecto.AspectType = Enum.AspectType.ScaleWithParentSize
 	aspecto.Parent = base
+	if Icones.mostrar(base, id) then return end
 	for _, caminho in desenhos[id] or desenhos.Todas do
 		for i = 1, #caminho - 3, 2 do
 			local a = Vector2.new(caminho[i], caminho[i+1]) / 10
@@ -86,30 +88,56 @@ function Arte.superficie(obj: GuiObject, cor: Color3, raio: number)
 	local aro = Instance.new("UIStroke")
 	aro.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	aro.Color = tinta
-	aro.Thickness = 2
+	aro.Thickness = 2.4
 	aro.Parent = obj
 	local luz = Instance.new("UIGradient")
-	luz.Rotation = 75
-	luz.Color = ColorSequence.new(Color3.new(1,1,1), Color3.fromRGB(217, 231, 225))
+	luz.Rotation = 90
+	luz.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(255,255,255)),
+		ColorSequenceKeypoint.new(0.05, Color3.fromRGB(246,246,245)),
+		ColorSequenceKeypoint.new(0.54, Color3.fromRGB(246,244,241)),
+		ColorSequenceKeypoint.new(0.91, Color3.fromRGB(229,222,211)),
+		ColorSequenceKeypoint.new(0.96, Color3.fromRGB(252,245,232)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(171,165,157)),
+	})
 	luz.Parent = obj
 end
 
+function Arte.listras(obj: GuiObject, direita: boolean, topo: boolean, tamanho: number, cor: Color3?)
+	for i = 0, 2 do
+		local marca = chapa(obj, 0, 0, 0, 0, cor or Color3.fromRGB(255,145,16))
+		marca.Name = "FaixaSeguranca"
+		marca.AnchorPoint = Vector2.new(0.5,0.5)
+		local recuo = tamanho*(1.4 + i*0.99)
+		marca.Position = UDim2.new(direita and 1 or 0, direita and -recuo or recuo, topo and 0 or 1, topo and tamanho*0.96 or -tamanho*0.96)
+		marca.Size = UDim2.fromOffset(tamanho*0.66,tamanho*1.14)
+		marca.Rotation = 37
+	end
+end
+
 function Arte.atalho(obj: GuiObject, nome: string, direita: boolean)
-	Arte.superficie(obj, if nome == "Batalha" then cobre else esmalte, 9)
+	Arte.superficie(obj, if nome == "Batalha" then cobre else esmalte, 12)
 	local centro = nome == "Configuracoes" and 0.5 or (direita and 0.19 or 0.81)
 	local largura = nome == "Configuracoes" and 0.86 or 0.32
-	chapa(obj, centro-largura/2, 0.07, largura, 0.86, petroleo, 7)
-	Arte.icone(obj, nome, centro, 0.5, 0.63, gelo)
+	local encaixe = chapa(obj, centro-largura/2, 0.075, largura, 0.84, petroleo)
+	Arte.superficie(encaixe, petroleo, 9)
+	local filete = encaixe:FindFirstChildOfClass("UIStroke")
+	if filete then filete.Color = Color3.fromRGB(112,139,130); filete.Thickness = 1.3 end
+	Arte.icone(obj, nome, centro, 0.48, 0.76, gelo)
+	if nome ~= "Configuracoes" then
+		Arte.listras(obj, direita, false, 6, nome == "Batalha" and esmalte or nil)
+	end
 	if nome == "MissaoAtual" then chapa(obj, 0.35, 0.55, 0.62, 0.32, tinta, 4) end
 end
 
 function Arte.painel(obj: GuiObject, nome: string)
 	Arte.superficie(obj, esmalte, 15)
 	local loja = nome == "Loja"
-	chapa(obj, 0.025, 0.027, 0.95, 0.022, petroleo, 4)
-	chapa(obj, 0.025, 0.027, 0.16, 0.022, cobre, 4)
+	chapa(obj, 0.025, 0.027, 0.89, 0.008, tinta, 2)
+	Arte.listras(obj,true,true,10)
+	Arte.listras(obj,false,false,9)
 	Arte.icone(obj, nome, 0.13, loja and 0.125 or 0.18, 0.09, petroleo)
-	chapa(obj, 0.065, loja and 0.28 or 0.27, loja and 0.86 or 0.57, loja and 0.65 or 0.61, Color3.fromRGB(192, 208, 199), 9)
+	chapa(obj, 0.065, loja and 0.28 or 0.27, loja and 0.86 or 0.57, loja and 0.65 or 0.61, Color3.fromRGB(202, 201, 188), 9)
 	if not loja then
 		chapa(obj, 0.655, 0.27, 0.27, 0.61, Color3.fromRGB(216, 222, 204), 9)
 		chapa(obj, 950/1402, 772/983, 316/1402, 58/983, Color3.fromRGB(161, 67, 51), 7)
@@ -118,12 +146,13 @@ end
 
 function Arte.cartao(obj: GuiObject)
 	Arte.superficie(obj, esmalte, 7)
-	chapa(obj, 0.045, 0.055, 0.91, 0.51, Color3.fromRGB(185, 207, 198), 5)
+	chapa(obj, 0.045, 0.055, 0.91, 0.51, Color3.fromRGB(177, 196, 187), 5)
 	chapa(obj, 0.065, 0.071, 0.18, 0.018, petroleo)
 end
 
 function Arte.aviso(obj: GuiObject, nome: string, previa: boolean)
 	Arte.superficie(obj, esmalte, 8)
+	Arte.listras(obj,true,true,6)
 	chapa(obj, 0.025, 0.08, 0.18, 0.84, petroleo, 6)
 	if not previa then Arte.icone(obj, nome, 0.115, 0.5, 0.49, gelo) end
 	chapa(obj, 0.23, 0.10, 0.12, 0.036, cobre)
