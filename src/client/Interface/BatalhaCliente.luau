@@ -32,10 +32,10 @@ local BatalhaCliente = {}
 
 local ESCALA_ROBO = 1.6
 local SOM_IMPACTO = "rbxassetid://73017470510324"
-local FONTE = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+local FONTE = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold)
 local COR = {
-	Creme = Color3.fromRGB(244, 238, 230),
-	Borda = Color3.fromRGB(52, 50, 58),
+	Creme = Color3.fromRGB(230, 234, 214),
+	Borda = Color3.fromRGB(26, 49, 54),
 	Texto = Color3.fromRGB(32, 30, 34),
 	Laranja = Color3.fromRGB(246, 150, 40),
 	Vida = Color3.fromRGB(96, 206, 72),
@@ -100,7 +100,7 @@ local function painel(pai: Instance, nome: string, pos: UDim2, tam: UDim2, ancor
 	local f = criar("Frame", { Name = nome, AnchorPoint = ancora or Vector2.zero, Position = pos, Size = tam, BackgroundColor3 = COR.Creme, ZIndex = 2, Parent = pai })
 	Tema.cantos(f, 14)
 	Tema.contorno(f, COR.Borda, 4)
-	criar("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(226, 220, 212)), Parent = f })
+	criar("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(206, 223, 212)), Parent = f })
 	local c = criar("Frame", { Name = "CantoLaranja", Position = UDim2.fromOffset(-5, -5), Size = UDim2.fromOffset(40, 22), BackgroundColor3 = COR.Laranja, ZIndex = 3, Parent = f })
 	Tema.cantos(c, 8)
 	Tema.contorno(c, COR.Borda, 3)
@@ -1046,10 +1046,10 @@ function BatalhaCliente.criar()
 	criar("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder, Parent = acoes })
 	for i, d in lista do
 		local b = criar("TextButton", { Name = "Botao_" .. d[1], Size = UDim2.fromOffset(LB, AB), BackgroundColor3 = d[3], Text = "", AutoButtonColor = false, LayoutOrder = i, ZIndex = 3, Parent = acoes })
-		Tema.cantos(b, 16)
+		Tema.cantos(b, 7)
 		Tema.contorno(b, COR.Borda, 3)
 		criar("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(190, 190, 190)), Parent = b })
-		texto(b, "Icone", d[2], UDim2.fromOffset(0, 6), UDim2.new(1, 0, 0, 40), 34, Enum.TextXAlignment.Center)
+		require(script.Parent.Arte).icone(b, d[1], 0.5, 0.25, 0.34, Color3.fromRGB(27, 49, 56))
 		local n = texto(b, "Nome", Textos.t(d[1]), UDim2.fromOffset(4, 48), UDim2.new(1, -8, 0, 26), 20, Enum.TextXAlignment.Center, Color3.new(1, 1, 1))
 		criar("UIStroke", { Thickness = 2, Color = COR.Borda, Parent = n })
 		local k = texto(b, "Tecla", d[4], UDim2.fromOffset(4, 76), UDim2.new(1, -8, 0, 18), 13, Enum.TextXAlignment.Center, Color3.new(1, 1, 1))

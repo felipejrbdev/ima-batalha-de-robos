@@ -15,7 +15,7 @@ local BatalhaCliente = require(script.Parent.BatalhaCliente)
 local Notificacoes = require(script.Parent.Notificacoes)
 
 local criar = Tema.criar
-local FONTE = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+local FONTE = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold)
 
 local PainelBatalhas = {}
 
@@ -36,8 +36,7 @@ end
 
 local function botao(pai: Instance, nome: string, valor: string, cor: Color3, pos: UDim2, tam: UDim2): TextButton
 	local b = criar("TextButton", { Name = nome, Position = pos, Size = tam, BackgroundColor3 = cor, FontFace = FONTE, Text = valor, TextScaled = true, TextColor3 = Color3.new(1, 1, 1), ZIndex = 13, Parent = pai })
-	Tema.cantos(b, 10)
-	Tema.contorno(b, Color3.fromRGB(52, 50, 58), 3)
+	require(script.Parent.Arte).superficie(b, cor, 6)
 	criar("UITextSizeConstraint", { MaxTextSize = 22, Parent = b })
 	criar("UIStroke", { Thickness = 2, Color = Color3.fromRGB(52, 50, 58), ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual, Parent = b })
 	local e = criar("UIScale", { Parent = b })
@@ -122,7 +121,7 @@ function PainelBatalhas.criar(pai: Instance): Janela.Janela
 		local card = Tema.painel({ Name = "Modo_" .. m.Id, BackgroundColor3 = Color3.fromRGB(250, 248, 244), LayoutOrder = i, ZIndex = 12, Parent = lista })
 		local faixa = criar("Frame", { Name = "Faixa", Size = UDim2.new(1, 0, 0, 10), BackgroundColor3 = m.Cor, ZIndex = 13, Parent = card })
 		Tema.cantos(faixa, 6)
-		texto(card, m.Icone, UDim2.fromOffset(0, 22), UDim2.new(1, 0, 0, 60), 52)
+		require(script.Parent.Arte).icone(card, ({ PvE = "Cabeca", Casual = "Batalha" })[m.Id] or m.Id, 0.5, 0.19, 0.18, Color3.fromRGB(36, 83, 85))
 		texto(card, Textos.t("Modo" .. m.Id), UDim2.fromOffset(8, 86), UDim2.new(1, -16, 0, 34), 26)
 		texto(card, Textos.t("ModoDesc" .. m.Id), UDim2.fromOffset(10, 122), UDim2.new(1, -20, 0, 56), 15, Color3.fromRGB(100, 96, 96))
 		if m.PvP then

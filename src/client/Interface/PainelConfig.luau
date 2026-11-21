@@ -44,6 +44,7 @@ function PainelConfig.criar(pai: Instance): Janela.Janela
 	for i, o in OPCOES do
 		local linha = criar("Frame", { Name = "Opcao_" .. o.Chave, Size = UDim2.new(1, 0, 0, 58), BackgroundTransparency = 1, LayoutOrder = i, Parent = lista })
 		Tema.texto({ Name = "Nome", Text = o.Nome, Size = UDim2.new(1, -140, 1, 0), Max = 24, Parent = linha })
+		criar("Frame", { Name = "Separador", Position = UDim2.fromScale(0, 1), Size = UDim2.new(1, 0, 0, 1), BorderSizePixel = 0, BackgroundColor3 = Tema.Cor.FundoEscuro, Parent = linha })
 		local b = Tema.botao({ Name = "Alternar", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), Size = UDim2.fromOffset(120, 50), Max = 24, Parent = linha })
 		local function desenhar()
 			local v = (Estado.config :: any)[o.Chave]

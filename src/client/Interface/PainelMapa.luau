@@ -16,7 +16,7 @@ local Textos = require(script.Parent.Textos)
 
 local criar = Tema.criar
 local jogador = Players.LocalPlayer
-local FONTE = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+local FONTE = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold)
 
 local PainelMapa = {}
 
@@ -48,7 +48,7 @@ local function linha(a: Vector2, b: Vector2)
 		Position = UDim2.fromOffset(meio.X, meio.Y),
 		Size = UDim2.fromOffset(d.Magnitude, 14),
 		Rotation = math.deg(math.atan2(d.Y, d.X)),
-		BackgroundColor3 = Color3.fromRGB(214, 176, 136),
+		BackgroundColor3 = Color3.fromRGB(80, 138, 135),
 		BorderSizePixel = 0,
 		ZIndex = 1,
 		Parent = quadro,
@@ -176,13 +176,13 @@ function PainelMapa.criar(pai: Instance): Janela.Janela
 	quadro = criar("Frame", {
 		Name = "Quadro",
 		Size = UDim2.new(1, 0, 1, -64),
-		BackgroundColor3 = Color3.fromRGB(226, 228, 232),
+		BackgroundColor3 = Color3.fromRGB(211, 231, 216),
 		ClipsDescendants = true,
 		Parent = janela.Conteudo,
 	})
 	Tema.cantos(quadro, 10)
 	Tema.contorno(quadro, Tema.Cor.Borda, 3)
-	criar("UIGradient", { Name = "Gradiente", Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(170, 170, 170)), Parent = quadro })
+	criar("UIGradient", { Name = "Gradiente", Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(162, 209, 198)), Parent = quadro })
 	for _, l in LIGACOES do
 		if POS[l[1]] and POS[l[2]] then
 			linha(POS[l[1]], POS[l[2]])

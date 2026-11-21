@@ -29,14 +29,14 @@ local modelosRobo = ReplicatedStorage:WaitForChild("ModelosRobo")
 local OficinaFisica = {}
 
 -- ===== Visual =====
-local FONTE = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+local FONTE = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold)
 local COR = {
-	Creme = Color3.fromRGB(240, 232, 222),
-	Borda = Color3.fromRGB(46, 42, 48),
+	Creme = Color3.fromRGB(230, 234, 214),
+	Borda = Color3.fromRGB(26, 49, 54),
 	Laranja = Color3.fromRGB(246, 140, 30),
 	Parafuso = Color3.fromRGB(168, 160, 154),
 	Texto = Color3.fromRGB(30, 26, 28),
-	Slot = Color3.fromRGB(224, 214, 204),
+	Slot = Color3.fromRGB(186, 208, 198),
 	SlotEquipado = Color3.fromRGB(253, 226, 188),
 	Trilho = Color3.fromRGB(62, 60, 66),
 	Barra = Color3.fromRGB(96, 206, 72),
@@ -337,8 +337,7 @@ end
 
 local function botao(pai: Instance, nome: string, txt: string, pos: UDim2, tam: UDim2, cor: Color3, corTexto: Color3?, fonte: number?): TextButton
 	local b = criar("TextButton", { Name = nome, Position = pos, Size = tam, BackgroundColor3 = cor, AutoButtonColor = true, Text = "", ZIndex = 4, Parent = pai })
-	Tema.cantos(b, 12)
-	criar("UIStroke", { Thickness = 3, Color = COR.Borda, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = b })
+	require(script.Parent.Arte).superficie(b, cor, 6)
 	local t = texto(b, "Texto", txt, UDim2.fromScale(0.04, 0.1), UDim2.fromScale(0.92, 0.8), fonte or 24, Enum.TextXAlignment.Center, corTexto or Color3.new(1, 1, 1))
 	t.ZIndex = 5
 	if not corTexto then
@@ -570,7 +569,8 @@ local function criarInterface(pai: Instance)
 	local col = caixa(pai, "Categorias", UDim2.fromOffset(16, 78), UDim2.fromOffset(74, 5 * 64 + 12), Color3.fromRGB(46, 44, 50))
 	ui.Cats = {}
 	for i, slot in CATEGORIAS do
-		local b = criar("TextButton", { Name = "Cat_" .. slot, Position = UDim2.fromOffset(7, 6 + (i - 1) * 64), Size = UDim2.fromOffset(58, 58), BackgroundColor3 = Color3.fromRGB(58, 56, 62), FontFace = FONTE, Text = Pecas.IconeSlot[slot], TextScaled = true, TextColor3 = Color3.new(1, 1, 1), AutoButtonColor = true, ZIndex = 3, Parent = col })
+		local b = criar("TextButton", { Name = "Cat_" .. slot, Position = UDim2.fromOffset(7, 6 + (i - 1) * 64), Size = UDim2.fromOffset(58, 58), BackgroundColor3 = Color3.fromRGB(58, 56, 62), FontFace = FONTE, Text = "", TextScaled = true, TextColor3 = Color3.new(1, 1, 1), AutoButtonColor = true, ZIndex = 3, Parent = col })
+		require(script.Parent.Arte).icone(b, slot, 0.5, 0.5, 0.64, Color3.fromRGB(228, 239, 214))
 		Tema.cantos(b, 10)
 		criar("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8), PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8), Parent = b })
 		efeitoClique(b)

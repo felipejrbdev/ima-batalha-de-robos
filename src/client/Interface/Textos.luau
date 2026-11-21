@@ -8,6 +8,11 @@ local LocalizationService = game:GetService("LocalizationService")
 
 local IDIOMAS = {
 	pt = {
+		Missoes = "Missões",
+		Diarias = "Diárias",
+		Semanais = "Semanais",
+		ExemploDiario = "Colete sucata, encontre peças e visite uma zona.",
+		ExemploSemanal = "Vença batalhas, atraia objetos grandes e teste robôs.",
 		Oficina = "Oficina",
 		Mochila = "Mochila",
 		Loja = "Loja",
@@ -201,6 +206,11 @@ local IDIOMAS = {
 		["Lendária"] = "Lendária",
 	},
 	en = {
+		Missoes = "Missions",
+		Diarias = "Daily",
+		Semanais = "Weekly",
+		ExemploDiario = "Collect scrap, find parts and visit a zone.",
+		ExemploSemanal = "Win battles, pull heavy objects and test robots.",
 		Oficina = "Workshop",
 		Mochila = "Backpack",
 		Loja = "Shop",
@@ -394,6 +404,11 @@ local IDIOMAS = {
 		["Lendária"] = "Legendary",
 	},
 	es = {
+		Missoes = "Misiones",
+		Diarias = "Diarias",
+		Semanais = "Semanales",
+		ExemploDiario = "Recoge chatarra, encuentra piezas y visita una zona.",
+		ExemploSemanal = "Gana batallas, atrae objetos grandes y prueba robots.",
 		Oficina = "Taller",
 		Mochila = "Mochila",
 		Loja = "Tienda",

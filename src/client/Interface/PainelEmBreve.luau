@@ -8,6 +8,8 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Tema = require(script.Parent.Tema)
 local Janela = require(script.Parent.Janela)
 
+local Textos = require(script.Parent.Textos)
+local Arte = require(script.Parent.Arte)
 local criar = Tema.criar
 
 local PainelEmBreve = {}
@@ -24,13 +26,13 @@ local function painel(pai: Instance, nome: string, titulo: string, icone: string
 	})
 	for i, it in itens do
 		local card = Tema.painel({ Name = "Item_" .. i, BackgroundColor3 = Tema.Cor.FundoClaro, LayoutOrder = i, Parent = lista })
-		Tema.texto({ Name = "Icone", Text = it.Icone, TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.fromOffset(0, 24), Size = UDim2.new(1, 0, 0, 80), Max = 64, Contorno = false, Parent = card })
+		Arte.icone(card, it.Icone, 0.5, 0.17, 0.17, Color3.fromRGB(36, 83, 85))
 		Tema.texto({ Name = "Titulo", Text = it.Titulo, TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.fromOffset(10, 116), Size = UDim2.new(1, -20, 0, 34), Max = 26, Parent = card })
 		Tema.texto({ Name = "Texto", Text = it.Texto, TextColor3 = Tema.Cor.TextoSuave, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Top, Position = UDim2.fromOffset(14, 156), Size = UDim2.new(1, -28, 0, 110), Max = 16, Parent = card })
 		local selo = criar("Frame", { Name = "SeloEmBreve", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -18), Size = UDim2.new(1, -40, 0, 40), BackgroundColor3 = Tema.Cor.FundoEscuro, Rotation = -3, Parent = card })
 		Tema.cantos(selo, 6)
 		Tema.contorno(selo, Tema.Cor.Amarelo, 2)
-		Tema.texto({ Name = "Texto", Text = "EM BREVE", TextColor3 = Tema.Cor.Amarelo, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1), Max = 20, Parent = selo })
+		Tema.texto({ Name = "Texto", Text = Textos.t("EmBreve"), TextColor3 = Tema.Cor.Texto, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1), Max = 20, Parent = selo })
 	end
 	return janela
 end
@@ -53,9 +55,9 @@ function PainelEmBreve.batalhas(pai: Instance): Janela.Janela
 end
 
 function PainelEmBreve.missoes(pai: Instance): Janela.Janela
-	return painel(pai, "Missoes", "MISSÕES", "📜", {
-		{ Icone = "📅", Titulo = "Diárias", Texto = "Ex.: coletar 500 sucatas, encontrar 3 peças, visitar uma zona." },
-		{ Icone = "🗓️", Titulo = "Semanais", Texto = "Ex.: vencer batalhas, atrair objetos grandes, testar robôs." },
+	return painel(pai, "Missoes", Textos.t("Missoes"), "📜", {
+		{ Icone = "MissaoAtual", Titulo = Textos.t("Diarias"), Texto = Textos.t("ExemploDiario") },
+		{ Icone = "Competitivo", Titulo = Textos.t("Semanais"), Texto = Textos.t("ExemploSemanal") },
 	})
 end
 
