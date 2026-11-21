@@ -437,7 +437,7 @@ function HUD.iniciar()
 	end)
 
 	-- ===== Botões de navegação (posições e tamanhos do esboço 1920x1080) =====
-	local LARG_BARRA = deEsboco(340) -- barra + ícone, como as caixas amarelas + círculos azuis do esboço
+	local LARG_BARRA = deEsboco(275)
 	local ESQ, DIR = Vector2.new(0, 0.5), Vector2.new(1, 0.5)
 	-- esquerda, abaixo do chat do Roblox (ícone à direita)
 	botaoImagem(tela, "Oficina", Imagens.BotaoOficina, LARG_BARRA, ESQ, UDim2.fromScale(18 / 1920, 508 / 1080), function()
@@ -463,14 +463,24 @@ function HUD.iniciar()
 		Name = "LocalAtual",
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 6),
-		Size = UDim2.fromOffset(600, 34),
-		BackgroundTransparency = 1,
-		FontFace = FONTE_ROTULO,
+		Size = UDim2.fromOffset(250, 34),
+		BackgroundColor3 = Color3.fromRGB(31, 43, 49),
+		Font = Enum.Font.GothamBold,
 		Text = "",
-		TextSize = 30,
+		TextScaled = true,
 		TextColor3 = Color3.new(1, 1, 1),
 		Parent = tela,
-	}, { criar("UIStroke", { Thickness = 3, Color = Color3.fromRGB(24, 22, 28) }) })
+	}, { criar("UITextSizeConstraint", { MaxTextSize = 19 }) })
+	Tema.cantos(rotuloLocal, 5)
+	Tema.contorno(rotuloLocal, Color3.fromRGB(93, 110, 116), 2)
+	for _, lado in { 0, 1 } do
+		criar("Frame", {
+			AnchorPoint = Vector2.new(lado, 0.5),
+			Position = UDim2.new(lado, lado == 0 and 6 or -6, 0.5, 0),
+			Size = UDim2.fromOffset(4, 15), BorderSizePixel = 0,
+			BackgroundColor3 = Color3.fromRGB(255, 184, 54), Parent = rotuloLocal,
+		})
+	end
 	Tema.escalarComTela(criar("UIScale", { Name = "EscalaTela", Parent = rotuloLocal }))
 	-- configurações: círculo no canto inferior direito
 	botaoImagem(tela, "Configuracoes", Imagens.BotaoConfiguracoes, deEsboco(130), Vector2.new(0.5, 0.5), UDim2.fromScale(1800 / 1920, 985 / 1080), function()
