@@ -14,13 +14,13 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Pecas = require(ReplicatedStorage.Shared.Pecas)
 local Tema = require(script.Parent.Tema)
 local Estado = require(script.Parent.Estado)
-local Imagens = require(script.Parent.ImagensUI)
 local Textos = require(script.Parent.Textos)
 local Notificacoes = require(script.Parent.Notificacoes)
 local ModeloIma = require(ReplicatedStorage.Shared.ModeloIma)
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 
+local Arte = require(script.Parent.Arte)
 local criar = Tema.criar
 local modelosRobo = ReplicatedStorage:WaitForChild("ModelosRobo")
 
@@ -32,7 +32,7 @@ local LARGURA = 860 -- largura do painel na tela de referência 1280x720
 local K = LARGURA / PW -- px de tela por px da imagem do painel
 
 local ESCURO = Color3.fromRGB(20, 20, 24)
-local FONTE = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+local FONTE = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold)
 
 -- 7 abas dividindo a faixa (138..1325)
 local ABAS = {
@@ -52,9 +52,6 @@ do
 		a.X1 = a.X0 + w
 	end
 end
-local IMAGENS_ABAS = table.clone(Imagens.LojaAbas)
-IMAGENS_ABAS[6] = { Normal = "rbxassetid://132976304748267", Selecionada = "rbxassetid://131230937917349" } -- ímã
-IMAGENS_ABAS[7] = { Normal = "rbxassetid://73672509984891", Selecionada = "rbxassetid://99143077331307" } -- Robux
 local ABA_Y0, ABA_Y1 = 209, 287
 
 -- área de conteúdo e trilho da barra de rolagem
@@ -157,11 +154,12 @@ local function card(id: string, peca: Pecas.Peca, ordem: number)
 	local c = criar("ImageLabel", {
 		Name = "Card_" .. id,
 		BackgroundTransparency = 1,
-		Image = Imagens.LojaCard.Id,
+		Image = "",
 		ScaleType = Enum.ScaleType.Fit,
 		LayoutOrder = ordem,
 		Parent = grade,
 	})
+	Arte.cartao(c)
 	local KC = (LARGURA * (CONT[3] - CONT[1]) / PW / 3 - 10) / CW -- px de tela por px do card
 	previa3D(c, id)
 	-- selo da raridade (cor da raridade, no lugar do selo azul)
@@ -176,8 +174,9 @@ local function card(id: string, peca: Pecas.Peca, ordem: number)
 	-- botão comprar (laranja desenhado no card) + texto
 	local pB, sB = R(207, 250, 361, 299, CW, CH)
 	local botao = criar("TextButton", { Name = "BotaoComprar", Position = pB, Size = sB, BackgroundTransparency = 1, Text = "", Parent = c })
+	Arte.superficie(botao, Color3.fromRGB(255, 179, 81), 5)
 	efeitoClique(botao)
-	local rotulo = texto(botao, "Texto", Textos.t("Comprar"), { 58, 6, 150, 43 }, 26, Enum.TextXAlignment.Center, ESCURO, 154, 49, KC)
+	local rotulo = texto(botao, "Texto", Textos.t("Comprar"), { 6, 5, 148, 44 }, 26, Enum.TextXAlignment.Center, ESCURO, 154, 49, KC)
 	local bloqueio = criar("Frame", { Name = "SemDinheiro", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(120, 120, 128), BackgroundTransparency = 0.45, Visible = false, Parent = botao })
 	Tema.cantos(bloqueio, 10)
 
@@ -239,7 +238,8 @@ end
 
 -- card no mesmo estilo das peças: selo, prévia, nome, preço e botão
 local function cardGenerico(nome: string, selo: string, corSelo: Color3, preco: string, ordem: number, previa: (Instance) -> (), botaoTexto: string, aoClicar: ((TextLabel) -> ())?)
-	local c = criar("ImageLabel", { Name = "Card_" .. nome, BackgroundTransparency = 1, Image = Imagens.LojaCard.Id, ScaleType = Enum.ScaleType.Fit, LayoutOrder = ordem, Parent = grade })
+	local c = criar("ImageLabel", { Name = "Card_" .. nome, BackgroundTransparency = 1, Image = "", ScaleType = Enum.ScaleType.Fit, LayoutOrder = ordem, Parent = grade })
+	Arte.cartao(c)
 	local KC = (LARGURA * (CONT[3] - CONT[1]) / PW / 3 - 10) / CW
 	previa(c)
 	local pS, sS = R(28, 18, 170, 56, CW, CH)
@@ -250,7 +250,8 @@ local function cardGenerico(nome: string, selo: string, corSelo: Color3, preco: 
 	texto(c, "Preco", preco, { 92, 256, 204, 294 }, 30, Enum.TextXAlignment.Left, ESCURO, CW, CH, KC)
 	local pB, sB = R(207, 250, 361, 299, CW, CH)
 	local botao = criar("TextButton", { Name = "BotaoComprar", Position = pB, Size = sB, BackgroundTransparency = 1, Text = "", Parent = c })
-	local rotulo = texto(botao, "Texto", botaoTexto, { 58, 6, 150, 43 }, 26, Enum.TextXAlignment.Center, ESCURO, 154, 49, KC)
+	Arte.superficie(botao, Color3.fromRGB(255, 179, 81), 5)
+	local rotulo = texto(botao, "Texto", botaoTexto, { 6, 5, 148, 44 }, 26, Enum.TextXAlignment.Center, ESCURO, 154, 49, KC)
 	if aoClicar then
 		efeitoClique(botao)
 		botao.Activated:Connect(function()
@@ -358,7 +359,7 @@ end
 local function desenharLista()
 	limparGrade()
 	for i, b in botoesAba do
-		b.Image = i == abaAtual and IMAGENS_ABAS[i].Selecionada or IMAGENS_ABAS[i].Normal
+		b.BackgroundColor3 = i == abaAtual and Color3.fromRGB(255, 179, 81) or Color3.fromRGB(215, 227, 215)
 	end
 	local escolhida = botoesAba[abaAtual]
 	local pulo = escolhida and escolhida:FindFirstChild("EscalaSelecao") :: UIScale?
@@ -437,7 +438,8 @@ function PainelLoja.criar(pai: Instance)
 	suporte = criar("Frame", { Name = "Suporte", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(LARGURA, LARGURA * PH / PW), BackgroundTransparency = 1, Parent = raiz })
 	Tema.escalarComTela(criar("UIScale", { Name = "EscalaTela", Parent = suporte }))
 	-- ImageButton (sem efeito visual) para segurar o clique: clicar no painel não fecha a janela
-	local painel = criar("ImageButton", { Name = "Painel", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, AutoButtonColor = false, Image = Imagens.LojaPainel.Id, ScaleType = Enum.ScaleType.Fit, Parent = suporte })
+	local painel = criar("ImageButton", { Name = "Painel", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, AutoButtonColor = false, Image = "", ScaleType = Enum.ScaleType.Fit, Parent = suporte })
+	Arte.painel(painel, "Loja")
 	criar("UIScale", { Name = "EscalaAbrir", Parent = painel })
 
 	-- título e dinheiro
@@ -447,13 +449,17 @@ function PainelLoja.criar(pai: Instance)
 	-- fechar (X desenhado)
 	local pF, sF = R(1226, 92, 1326, 184)
 	local fechar = criar("TextButton", { Name = "BotaoFechar", Position = pF, Size = sF, BackgroundTransparency = 1, Text = "", Parent = painel })
+	Arte.superficie(fechar, Color3.fromRGB(255, 179, 81), 6)
+	Arte.icone(fechar, "Fechar", 0.5, 0.5, 0.55, Color3.fromRGB(26, 49, 54))
 	efeitoClique(fechar)
 
 	-- abas (imagens normal/selecionada por cima das desenhadas)
 	for i, a in ABAS do
 		local p, s = R(a.X0, ABA_Y0, a.X1, ABA_Y1)
-		local b = criar("ImageButton", { Name = "Aba_" .. a.Slot, Position = p, Size = s, BackgroundTransparency = 1, Image = IMAGENS_ABAS[i].Normal, ScaleType = Enum.ScaleType.Stretch, Parent = painel })
-		texto(b, "Nome", Textos.t(a.Chave), { 82, 18, (a.X1 - a.X0) - 12, 62 }, 30, Enum.TextXAlignment.Center, ESCURO, a.X1 - a.X0, ABA_Y1 - ABA_Y0)
+		local b = criar("ImageButton", { Name = "Aba_" .. a.Slot, Position = p, Size = s, BackgroundTransparency = 1, Image = "", ScaleType = Enum.ScaleType.Stretch, Parent = painel })
+		Arte.superficie(b, Color3.fromRGB(215, 227, 215), 5)
+		Arte.icone(b, a.Slot or "Todas", 0.18, 0.5, 0.62, Color3.fromRGB(36, 83, 85))
+		texto(b, "Nome", Textos.t(a.Chave), { 56, 12, (a.X1 - a.X0) - 6, 66 }, 30, Enum.TextXAlignment.Center, ESCURO, a.X1 - a.X0, ABA_Y1 - ABA_Y0)
 		efeitoClique(b)
 		criar("UIScale", { Name = "EscalaSelecao", Parent = b })
 		b.Activated:Connect(function()
@@ -498,6 +504,7 @@ function PainelLoja.criar(pai: Instance)
 	for _, info in { { SETA_CIMA, -1, "SetaCima" }, { SETA_BAIXO, 1, "SetaBaixo" } } do
 		local p, s = R(info[1][1], info[1][2], info[1][3], info[1][4])
 		local b = criar("TextButton", { Name = info[3], Position = p, Size = s, BackgroundTransparency = 1, Text = "", Parent = painel })
+		Arte.icone(b, info[2] == -1 and "Cima" or "Baixo", 0.5, 0.5, 0.8, Color3.fromRGB(36, 83, 85))
 		b.Activated:Connect(function()
 			rolar(info[2])
 		end)

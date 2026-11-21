@@ -14,6 +14,7 @@ local Pecas = require(ReplicatedStorage.Shared.Pecas)
 local Tema = require(script.Parent.Tema)
 local Estado = require(script.Parent.Estado)
 
+local Arte = require(script.Parent.Arte)
 local criar = Tema.criar
 local jogador = Players.LocalPlayer
 
@@ -72,7 +73,7 @@ local function enfileirar(mostrar: () -> number)
 end
 
 -- Aviso básico: só TEXTO (sem balão), com contorno escuro para ler em qualquer fundo.
-local FONTE_AVISO = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+local FONTE_AVISO = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold)
 local function mostrarAviso(icone: string, titulo: string, subtitulo: string?, cor: Color3?, duracao: number?)
 	tocarSom(SOM_NOTIFICACAO)
 	cor = cor or Tema.Cor.Amarelo
@@ -148,12 +149,12 @@ end
 
 -- ===== Cards de notificação (imagem NOTIFICACOES_ do criador) =====
 -- Textos em px do card ORIGINAL recortado, medidos na referência: { x0, y0, x1, y1 } = caixa das letras.
-local FONTE_CARD = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+local FONTE_CARD = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold)
 local X_FIM_TEXTO = 1180 -- antes das linhas diagonais do card
 
 type Linha = { Texto: string, Caixa: { number }, Cor: Color3 }
 
-local function mostrarCard(nome: string, img: { Id: string, Tamanho: Vector2 }, linhas: { Linha }, duracao: number, previaId: string?, som: string?, destino: Frame?)
+local function mostrarCard(nome: string, img: { Tamanho: Vector2 }, linhas: { Linha }, duracao: number, previaId: string?, som: string?, destino: Frame?)
 	tocarSom(som or SOM_NOTIFICACAO)
 	local W, H = img.Tamanho.X, img.Tamanho.Y
 	local largura = 440
@@ -165,16 +166,15 @@ local function mostrarCard(nome: string, img: { Id: string, Tamanho: Vector2 }, 
 		LayoutOrder = -math.floor(os.clock() * 1000),
 		Parent = destino or lista,
 	})
-	local card = criar("ImageLabel", {
+	local card = criar("CanvasGroup", {
 		Name = "Card",
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, -30),
 		Size = UDim2.fromOffset(largura, altura),
 		BackgroundTransparency = 1,
-		Image = img.Id,
-		ScaleType = Enum.ScaleType.Fit,
 		Parent = holder,
 	})
+	Arte.aviso(card, nome == "AvisoNivel" and "Nivel" or "MissaoAtual", previaId ~= nil)
 	for i, l in linhas do
 		local c = l.Caixa
 		local alt = (c[4] - c[2]) * 1.25 -- caixa do texto um pouco maior que as letras (espaço da fonte)
@@ -232,21 +232,14 @@ local function mostrarCard(nome: string, img: { Id: string, Tamanho: Vector2 }, 
 		if not holder.Parent then
 			return
 		end
-		TweenService:Create(card, TweenInfo.new(0.35), { ImageTransparency = 1, Position = UDim2.new(0.5, 0, 0, -20) }):Play()
-		for _, t in card:GetChildren() do
-			if t:IsA("TextLabel") then
-				TweenService:Create(t, TweenInfo.new(0.35), { TextTransparency = 1 }):Play()
-			elseif t:IsA("ViewportFrame") then
-				TweenService:Create(t, TweenInfo.new(0.35), { ImageTransparency = 1 }):Play()
-			end
-		end
+		TweenService:Create(card, TweenInfo.new(0.35), { GroupTransparency = 1, Position = UDim2.new(0.5, 0, 0, -20) }):Play()
 		task.wait(0.36)
 		holder:Destroy()
 	end)
 end
 
 -- cards também entram na fila
-local function cardNotificacao(nome: string, img: { Id: string, Tamanho: Vector2 }, linhas: { Linha }, duracao: number, previaId: string?, som: string?, destino: Frame?)
+local function cardNotificacao(nome: string, img: { Tamanho: Vector2 }, linhas: { Linha }, duracao: number, previaId: string?, som: string?, destino: Frame?)
 	enfileirar(function()
 		mostrarCard(nome, img, linhas, duracao, previaId, som, destino)
 		return duracao
@@ -303,16 +296,15 @@ local function mostrarNovaArea(nome: string, numero: number?)
 		LayoutOrder = -math.floor(os.clock() * 1000),
 		Parent = lista,
 	})
-	local card = criar("ImageLabel", {
+	local card = criar("CanvasGroup", {
 		Name = "CardNovaArea",
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, -30),
 		Size = UDim2.fromOffset(largura, altura),
 		BackgroundTransparency = 1,
-		Image = img.Id,
-		ScaleType = Enum.ScaleType.Fit,
 		Parent = holder,
 	})
+	Arte.aviso(card, "Teleporte", false)
 	-- texto com a altura das maiúsculas do desenho (título ≈ 81 px, subtítulo ≈ 54 px da imagem)
 	local function linha(nomeObj: string, texto: string, capTopo: number, capBase: number, cor: Color3): TextLabel
 		local tamanho = math.floor((capBase - capTopo) * f / 0.70 + 0.5)
@@ -342,12 +334,7 @@ local function mostrarNovaArea(nome: string, numero: number?)
 		if not holder.Parent then
 			return
 		end
-		TweenService:Create(card, TweenInfo.new(0.35), { ImageTransparency = 1, Position = UDim2.new(0.5, 0, 0, -20) }):Play()
-		for _, t in card:GetChildren() do
-			if t:IsA("TextLabel") then
-				TweenService:Create(t, TweenInfo.new(0.35), { TextTransparency = 1 }):Play()
-			end
-		end
+		TweenService:Create(card, TweenInfo.new(0.35), { GroupTransparency = 1, Position = UDim2.new(0.5, 0, 0, -20) }):Play()
 		task.wait(0.36)
 		holder:Destroy()
 	end)
@@ -486,7 +473,7 @@ function Notificacoes.pecaFlutuante(id: string)
 		local t = Instance.new("TextLabel")
 		t.Size = UDim2.fromScale(1, 1)
 		t.BackgroundTransparency = 1
-		t.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+		t.FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold)
 		t.TextScaled = true
 		t.Text = texto
 		t.TextColor3 = cor
@@ -614,7 +601,7 @@ function Notificacoes.animacaoNivel(nivel: number)
 		Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromScale(1, 0.8),
 		BackgroundTransparency = 1,
-		FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold),
+		FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold),
 		Text = "LVL " .. nivel .. "!",
 		TextScaled = true,
 		TextColor3 = Color3.new(1, 1, 1),

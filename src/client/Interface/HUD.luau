@@ -27,6 +27,7 @@ local PainelLoja = require(script.Parent.PainelLoja)
 local PainelBatalhas = require(script.Parent.PainelBatalhas)
 local PainelConfig = require(script.Parent.PainelConfig)
 
+local Arte = require(script.Parent.Arte)
 local criar = Tema.criar
 local jogador = Players.LocalPlayer
 
@@ -163,7 +164,7 @@ end
 
 -- Botão de imagem posicionado na tela, mantendo a proporção da imagem, com "afundar" ao clicar.
 -- fonte dos nomes dos botões: arredondada e grossa, como a dos desenhos
-local FONTE_ROTULO = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+local FONTE_ROTULO = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold)
 
 local function botaoImagem(tela: Instance, nome: string, img: any, largura: number, ancora: Vector2, posicao: UDim2, aoClicar: () -> (), textoRotulo: string?): ImageButton
 	local suporte = criar("Frame", {
@@ -181,10 +182,11 @@ local function botaoImagem(tela: Instance, nome: string, img: any, largura: numb
 		Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromScale(1, 1),
 		BackgroundTransparency = 1,
-		Image = img.Id,
+		Image = "",
 		ScaleType = Enum.ScaleType.Fit,
 		Parent = suporte,
 	})
+	Arte.atalho(b, nome, nome == "Teleporte" or nome == "Batalha" or nome == "MissaoAtual")
 	local escala = criar("UIScale", { Name = "EscalaClique", Parent = b })
 	b.MouseEnter:Connect(function()
 		TweenService:Create(escala, TweenInfo.new(0.1), { Scale = 1.04 }):Play()
@@ -386,8 +388,13 @@ function HUD.iniciar()
 	end)
 
 	-- camada da frente: a imagem do card
-	local cartao = criar("ImageLabel", { Name = "CartaoJogador", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = Imagens.CartaoJogador.Id, ScaleType = Enum.ScaleType.Fit, ZIndex = 2, Parent = bloco })
+	local cartao = criar("ImageLabel", { Name = "CartaoJogador", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = "", ScaleType = Enum.ScaleType.Fit, ZIndex = 2, Parent = bloco })
 
+	Arte.superficie(cartao, Color3.fromRGB(230, 235, 213), 10)
+	fundoAvatar.ZIndex = 3
+	avatar.ZIndex = 3
+	Arte.icone(cartao, "Robux", 0.423, 0.75, 0.15, Color3.fromRGB(156, 98, 31))
+	Arte.icone(cartao, "Cabeca", 0.74, 0.75, 0.15, Color3.fromRGB(36, 83, 85))
 	-- texto no tamanho da imagem: recebe a altura da maiúscula (topo/base em px da imagem)
 	local FONTE = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
 	local PROPORCAO_MAIUSCULA = 0.70 -- altura da maiúscula / TextSize na Montserrat
@@ -414,7 +421,7 @@ function HUD.iniciar()
 	local ESQ, DIR = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
 
 	textoNaImagem("NomeJogador", jogador.DisplayName, 386, 915, 45, 101, ESQ)
-	rotuloNivel = textoNaImagem("Nivel", Textos.t("Nivel", 1), 398, 580, 137, 161, ESQ, Color3.fromRGB(236, 232, 232)) -- sobre a etiqueta escura
+	rotuloNivel = textoNaImagem("Nivel", Textos.t("Nivel", 1), 398, 580, 137, 161, ESQ, Color3.fromRGB(39, 65, 67)) -- sobre a etiqueta escura
 	rotuloDivisaoZona = textoNaImagem("DivisaoZona", "", 672, 905, 142, 160, ESQ, Color3.fromRGB(110, 114, 128))
 
 	-- XP: a barra escura já está desenhada no card; o jogo pinta o trilho e o preenchimento amarelo por cima
@@ -423,7 +430,7 @@ function HUD.iniciar()
 	Tema.cantos(fundoBarra, 10)
 	barraXP = criar("Frame", { Name = "BarraXP", Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(253, 186, 30), ZIndex = 5, Parent = fundoBarra })
 	Tema.cantos(barraXP, 10)
-	rotuloXP = textoNaImagem("TextoXP", "0 / 50 XP", 780, 985, 196, 230, DIR, Color3.fromRGB(236, 232, 232))
+	rotuloXP = textoNaImagem("TextoXP", "0 / 50 XP", 780, 985, 196, 230, DIR, Color3.fromRGB(39, 65, 67))
 	rotuloXP.ZIndex = 5
 
 	rotuloDinheiro = textoNaImagem("Dinheiro", "$0", 480, 640, 291, 325, ESQ)
