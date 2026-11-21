@@ -580,6 +580,20 @@ function PainelMochila.criar(pai: Instance)
 
 	-- quadro escuro: peça 3D girando
 	local pV, sV = R(950, 328, 1265, 515)
+	local bancada = criar("Frame", {
+		Name = "BancadaDeInspecao", Position = pV, Size = sV,
+		BackgroundColor3 = Color3.fromRGB(29, 42, 48), BorderSizePixel = 0, ZIndex = 2, Parent = painel,
+	})
+	Tema.cantos(bancada, 5)
+	Tema.contorno(bancada, Color3.fromRGB(93, 110, 116), 2)
+	for coluna = 1, 9 do
+		criar("Frame", { Position = UDim2.fromScale(coluna / 10, 0), Size = UDim2.new(0, 1, 1, 0),
+			BorderSizePixel = 0, BackgroundColor3 = Color3.fromRGB(46, 62, 68), ZIndex = 2, Parent = bancada })
+	end
+	for linha = 1, 5 do
+		criar("Frame", { Position = UDim2.fromScale(0, linha / 6), Size = UDim2.new(1, 0, 0, 1),
+			BorderSizePixel = 0, BackgroundColor3 = Color3.fromRGB(46, 62, 68), ZIndex = 2, Parent = bancada })
+	end
 	vista = criar("ViewportFrame", { Name = "Vista3D", Position = pV, Size = sV, BackgroundTransparency = 1, Ambient = Color3.fromRGB(190, 186, 196), LightColor = Color3.fromRGB(255, 246, 236), LightDirection = Vector3.new(-0.5, -1, -0.7), ZIndex = 3, Parent = painel })
 	vistaMundo = criar("WorldModel", { Parent = vista })
 	vistaCam = criar("Camera", { FieldOfView = 30, Parent = vista })
