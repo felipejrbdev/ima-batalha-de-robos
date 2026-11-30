@@ -21,18 +21,19 @@ local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 
 local Arte = require(script.Parent.Arte)
+local Vitrine = require(script.Parent.Vitrine)
 local criar = Tema.criar
 local modelosRobo = ReplicatedStorage:WaitForChild("ModelosRobo")
 
 local PainelLoja = {}
 
-local PW, PH = 1448, 1060 -- painel original (LOJAHUD_ v2, sem as abas)
+local PW, PH = 1448, 900
 local CW, CH = 387, 334 -- card original
-local LARGURA = 860 -- largura do painel na tela de referência 1280x720
+local LARGURA = 944
 local K = LARGURA / PW -- px de tela por px da imagem do painel
 
 local ESCURO = Color3.fromRGB(20, 20, 24)
-local FONTE = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold)
+local FONTE = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
 
 -- 7 abas dividindo a faixa (138..1325)
 local ABAS = {
@@ -45,25 +46,26 @@ local ABAS = {
 	{ Slot = "Robux", Chave = "Robux" },
 }
 do
-	local x0, x1, gap = 138, 1325, 4
+	local x0, x1, gap = 36, 1412, 9
 	local w = (x1 - x0 - gap * (#ABAS - 1)) / #ABAS
 	for i, a in ABAS do
 		a.X0 = x0 + (i - 1) * (w + gap)
 		a.X1 = a.X0 + w
 	end
 end
-local ABA_Y0, ABA_Y1 = 209, 287
+local ABA_Y0, ABA_Y1 = 178, 244
 
 -- área de conteúdo e trilho da barra de rolagem
-local CONT = { 138, 308, 1268, 978 }
-local TRILHO = { 1287, 356, 1316, 862 } -- entre as setas
-local SETA_CIMA = { 1281, 314, 1322, 356 }
-local SETA_BAIXO = { 1281, 862, 1322, 912 }
+local CONT = { 30, 268, 1376, 872 }
+local TRILHO = { 1391, 316, 1403, 820 }
+local SETA_CIMA = { 1379, 271, 1415, 308 }
+local SETA_BAIXO = { 1379, 826, 1415, 866 }
 
 local janela: any
 local raiz: Frame
 local suporte: Frame
 local grade: ScrollingFrame
+local produtos: Frame
 local polegar: Frame
 local rotuloDinheiro: TextLabel
 local botoesAba: { ImageButton } = {}
@@ -78,7 +80,7 @@ end
 -- Texto com o tamanho máximo dado pela altura das letras na imagem (px de imagem * fator)
 local function texto(pai: Instance, nome: string, valor: string, caixa: { number }, alturaPx: number, alinhar: Enum.TextXAlignment?, cor: Color3?, w: number?, h: number?, fator: number?): TextLabel
 	local p, s = R(caixa[1], caixa[2], caixa[3], caixa[4], w, h)
-	return criar("TextLabel", {
+	local label = criar("TextLabel", {
 		Name = nome,
 		Position = p,
 		Size = s,
@@ -90,6 +92,10 @@ local function texto(pai: Instance, nome: string, valor: string, caixa: { number
 		TextXAlignment = alinhar or Enum.TextXAlignment.Left,
 		Parent = pai,
 	}, { criar("UITextSizeConstraint", { Name = "LimiteTexto", MaxTextSize = math.max(8, math.floor(alturaPx * (fator or K) + 0.5)) }) })
+	if cor ~= ESCURO then
+		criar("UIStroke", { Thickness = if nome == "Titulo" then 3 else 1.4, Color = Color3.fromRGB(28,18,40), Parent = label })
+	end
+	return label
 end
 
 local function efeitoClique(b: GuiButton)
@@ -109,15 +115,15 @@ local function efeitoClique(b: GuiButton)
 end
 
 -- ===== Peça 3D girando dentro do card =====
-local function previa3D(pai: Instance, id: string)
+local function previa3D(pai: Instance, id: string, destaque: boolean)
 	local molde = modelosRobo:FindFirstChild(id) :: Model?
 	if not molde then
 		return
 	end
 	local vp = criar("ViewportFrame", {
 		Name = "Previa3D",
-		Position = UDim2.fromScale(40 / CW, 26 / CH),
-		Size = UDim2.fromScale(310 / CW, 168 / CH),
+		Position = if destaque then UDim2.fromScale(0.50,0.04) else UDim2.fromScale(40 / CW, 26 / CH),
+		Size = if destaque then UDim2.fromScale(0.47,0.92) else UDim2.fromScale(310 / CW, 168 / CH),
 		BackgroundTransparency = 1,
 		Ambient = Color3.fromRGB(170, 168, 178),
 		LightColor = Color3.fromRGB(255, 246, 236),
@@ -133,7 +139,7 @@ local function previa3D(pai: Instance, id: string)
 	local raio = tamanho.Magnitude / 2
 	local cam = criar("Camera", { Name = "Camera", FieldOfView = 30, Parent = vp })
 	vp.CurrentCamera = cam
-	local dist = raio / math.tan(math.rad(15)) * 1.05
+	local dist = raio / math.tan(math.rad(15)) * (if destaque then 0.88 else 1.05)
 	local ang = math.rad(200)
 	local function posicionar()
 		cam.CFrame = CFrame.lookAt(centro + Vector3.new(math.sin(ang) * dist, raio * 0.35, math.cos(ang) * dist), centro)
@@ -148,7 +154,7 @@ local function previa3D(pai: Instance, id: string)
 end
 
 -- ===== Card de compra =====
-local function card(id: string, peca: Pecas.Peca, ordem: number)
+local function card(id: string, peca: Pecas.Peca, ordem: number, destaque: boolean)
 	local rar = Config.raridade(peca.Raridade)
 	local preco = rar.Compra or 0
 	local c = criar("ImageLabel", {
@@ -157,24 +163,25 @@ local function card(id: string, peca: Pecas.Peca, ordem: number)
 		Image = "",
 		ScaleType = Enum.ScaleType.Fit,
 		LayoutOrder = ordem,
-		Parent = grade,
+		Size = UDim2.new(1,-8,0,164),
+		Parent = if destaque then grade else produtos,
 	})
-	Arte.cartao(c)
+	Vitrine.produto(c, rar.Cor, destaque)
 	local KC = (LARGURA * (CONT[3] - CONT[1]) / PW / 3 - 10) / CW -- px de tela por px do card
-	previa3D(c, id)
+	previa3D(c, id, destaque)
 	-- selo da raridade (cor da raridade, no lugar do selo azul)
 	local pS, sS = R(28, 18, 130, 56, CW, CH)
-	local selo = criar("Frame", { Name = "SeloRaridade", Position = pS, Size = sS, BackgroundColor3 = rar.Cor:Lerp(Color3.new(0, 0, 0), 0.12), Parent = c })
+	local selo = criar("Frame", { Name = "SeloRaridade", Position = if destaque then UDim2.fromScale(0.04,0.14) else pS, Size = if destaque then UDim2.fromScale(0.15,0.18) else sS, BackgroundColor3 = rar.Cor:Lerp(Color3.new(0, 0, 0), 0.30), Parent = c })
 	Tema.cantos(selo, 8)
 	texto(selo, "Texto", Textos.t(peca.Raridade), { 0.06, 0.12, 0.94, 0.88 }, 24, Enum.TextXAlignment.Center, Color3.new(1, 1, 1), 1, 1, KC)
 	-- nome
-	texto(c, "NomePeca", peca.Nome, { 22, 202, CW - 22, 244 }, 30, Enum.TextXAlignment.Center, ESCURO, CW, CH, KC)
+	texto(c, "NomePeca", peca.Nome, if destaque then {15,109,207,192} else { 10, 194, CW - 10, 244 }, if destaque then 54 else 30, if destaque then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center, Color3.new(1,1,1), CW, CH, KC)
 	-- preço
-	texto(c, "Preco", Tema.formatarDinheiro(preco), { 92, 256, 204, 294 }, 30, Enum.TextXAlignment.Left, ESCURO, CW, CH, KC)
+	texto(c, "Preco", Tema.formatarDinheiro(preco), if destaque then {15,208,78,287} else {20,249,155,308}, 34, Enum.TextXAlignment.Left, Color3.fromRGB(255,226,112), CW, CH, KC)
 	-- botão comprar (laranja desenhado no card) + texto
-	local pB, sB = R(207, 250, 361, 299, CW, CH)
+	local pB, sB = if destaque then UDim2.fromScale(0.205,0.62) else UDim2.fromScale(0.43,0.74), if destaque then UDim2.fromScale(0.24,0.25) else UDim2.fromScale(0.52,0.20)
 	local botao = criar("TextButton", { Name = "BotaoComprar", Position = pB, Size = sB, BackgroundTransparency = 1, Text = "", Parent = c })
-	Arte.superficie(botao, Color3.fromRGB(255, 179, 81), 5)
+	Vitrine.acao(botao, false)
 	efeitoClique(botao)
 	local rotulo = texto(botao, "Texto", Textos.t("Comprar"), { 6, 5, 148, 44 }, 26, Enum.TextXAlignment.Center, ESCURO, 154, 49, KC)
 	local bloqueio = criar("Frame", { Name = "SemDinheiro", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(120, 120, 128), BackgroundTransparency = 0.45, Visible = false, Parent = botao })
@@ -186,9 +193,6 @@ local function card(id: string, peca: Pecas.Peca, ordem: number)
 		Tema.cantos(c, 14)
 		local tw = TweenService:Create(brilho, TweenInfo.new(0.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Transparency = 0.85 })
 		tw:Play()
-		local escala = criar("UIScale", { Parent = c })
-		local tw2 = TweenService:Create(escala, TweenInfo.new(0.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Scale = 1.04 })
-		tw2:Play()
 	end
 
 	local confirmando = false
@@ -238,19 +242,19 @@ end
 
 -- card no mesmo estilo das peças: selo, prévia, nome, preço e botão
 local function cardGenerico(nome: string, selo: string, corSelo: Color3, preco: string, ordem: number, previa: (Instance) -> (), botaoTexto: string, aoClicar: ((TextLabel) -> ())?)
-	local c = criar("ImageLabel", { Name = "Card_" .. nome, BackgroundTransparency = 1, Image = "", ScaleType = Enum.ScaleType.Fit, LayoutOrder = ordem, Parent = grade })
-	Arte.cartao(c)
+	local c = criar("ImageLabel", { Name = "Card_" .. nome, BackgroundTransparency = 1, Image = "", ScaleType = Enum.ScaleType.Fit, LayoutOrder = ordem, Parent = produtos })
+	Vitrine.produto(c, corSelo, false)
 	local KC = (LARGURA * (CONT[3] - CONT[1]) / PW / 3 - 10) / CW
 	previa(c)
 	local pS, sS = R(28, 18, 170, 56, CW, CH)
 	local s0 = criar("Frame", { Name = "Selo", Position = pS, Size = sS, BackgroundColor3 = corSelo, Parent = c })
 	Tema.cantos(s0, 8)
 	texto(s0, "Texto", selo, { 0.06, 0.12, 0.94, 0.88 }, 24, Enum.TextXAlignment.Center, Color3.new(1, 1, 1), 1, 1, KC)
-	texto(c, "Nome", nome, { 22, 202, CW - 22, 244 }, 30, Enum.TextXAlignment.Center, ESCURO, CW, CH, KC)
-	texto(c, "Preco", preco, { 92, 256, 204, 294 }, 30, Enum.TextXAlignment.Left, ESCURO, CW, CH, KC)
-	local pB, sB = R(207, 250, 361, 299, CW, CH)
+	texto(c, "Nome", nome, { 10, 194, CW - 10, 244 }, 30, Enum.TextXAlignment.Center, Color3.new(1,1,1), CW, CH, KC)
+	texto(c, "Preco", preco, { 20,249,155,308 }, 34, Enum.TextXAlignment.Left, Color3.fromRGB(255,226,112), CW, CH, KC)
+	local pB, sB = UDim2.fromScale(0.43,0.74), UDim2.fromScale(0.52,0.20)
 	local botao = criar("TextButton", { Name = "BotaoComprar", Position = pB, Size = sB, BackgroundTransparency = 1, Text = "", Parent = c })
-	Arte.superficie(botao, Color3.fromRGB(255, 179, 81), 5)
+	Vitrine.acao(botao, false)
 	local rotulo = texto(botao, "Texto", botaoTexto, { 6, 5, 148, 44 }, 26, Enum.TextXAlignment.Center, ESCURO, 154, 49, KC)
 	if aoClicar then
 		efeitoClique(botao)
@@ -358,8 +362,12 @@ end
 
 local function desenharLista()
 	limparGrade()
+	produtos = criar("Frame", { Name="Produtos", Size=UDim2.new(1,-8,0,0), AutomaticSize=Enum.AutomaticSize.Y, BackgroundTransparency=1, LayoutOrder=2, Parent=grade })
+	local largura = (LARGURA * (CONT[3] - CONT[1]) / PW - 36) / 3
+	criar("UIGridLayout", { CellSize=UDim2.fromOffset(largura,largura*0.74), CellPadding=UDim2.fromOffset(10,10),
+		FillDirectionMaxCells=3, HorizontalAlignment=Enum.HorizontalAlignment.Center, SortOrder=Enum.SortOrder.LayoutOrder, Parent=produtos })
 	for i, b in botoesAba do
-		b.BackgroundColor3 = i == abaAtual and Color3.fromRGB(255, 179, 81) or Color3.fromRGB(215, 227, 215)
+		b.BackgroundColor3 = i == abaAtual and Color3.fromRGB(255, 194, 56) or Color3.fromRGB(198, 211, 246)
 	end
 	local escolhida = botoesAba[abaAtual]
 	local pulo = escolhida and escolhida:FindFirstChild("EscalaSelecao") :: UIScale?
@@ -404,8 +412,12 @@ local function desenharLista()
 		end
 		return a.Peca.Nome < b.Peca.Nome
 	end)
+	local principal = table.remove(lista)
+	if principal then
+		card(principal.Id, principal.Peca, 0, true)
+	end
 	for i, item in lista do
-		card(item.Id, item.Peca, i)
+		card(item.Id, item.Peca, i, false)
 	end
 	grade.CanvasPosition = Vector2.zero
 end
@@ -439,18 +451,19 @@ function PainelLoja.criar(pai: Instance)
 	Tema.escalarComTela(criar("UIScale", { Name = "EscalaTela", Parent = suporte }))
 	-- ImageButton (sem efeito visual) para segurar o clique: clicar no painel não fecha a janela
 	local painel = criar("ImageButton", { Name = "Painel", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, AutoButtonColor = false, Image = "", ScaleType = Enum.ScaleType.Fit, Parent = suporte })
-	Arte.painel(painel, "Loja")
+	Vitrine.painel(painel)
 	criar("UIScale", { Name = "EscalaAbrir", Parent = painel })
 
 	-- título e dinheiro
-	texto(painel, "Titulo", Textos.t("Loja"), { 312, 92, 640, 172 }, 66, Enum.TextXAlignment.Left)
-	rotuloDinheiro = texto(painel, "Dinheiro", "$0", { 976, 106, 1172, 170 }, 46, Enum.TextXAlignment.Left)
+	Arte.icone(painel, "Loja", 0.063, 0.092, 0.124, ESCURO)
+	texto(painel, "Titulo", Textos.t("Loja"), { 168, 29, 620, 131 }, 81, Enum.TextXAlignment.Left, Color3.new(1,1,1))
+	rotuloDinheiro = texto(painel, "Dinheiro", "$0", { 1038, 45, 1295, 123 }, 44, Enum.TextXAlignment.Center, Color3.fromRGB(255,224,108))
 
 	-- fechar (X desenhado)
-	local pF, sF = R(1226, 92, 1326, 184)
+	local pF, sF = R(1331, 32, 1415, 131)
 	local fechar = criar("TextButton", { Name = "BotaoFechar", Position = pF, Size = sF, BackgroundTransparency = 1, Text = "", Parent = painel })
-	Arte.superficie(fechar, Color3.fromRGB(255, 179, 81), 6)
-	Arte.icone(fechar, "Fechar", 0.5, 0.5, 0.55, Color3.fromRGB(26, 49, 54))
+	Vitrine.acao(fechar, true)
+	Arte.icone(fechar, "Fechar", 0.5, 0.5, 0.55, Color3.new(1,1,1))
 	efeitoClique(fechar)
 
 	-- abas (imagens normal/selecionada por cima das desenhadas)
@@ -485,10 +498,8 @@ function PainelLoja.criar(pai: Instance)
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		Parent = painel,
 	})
-	local largCard = (LARGURA * (CONT[3] - CONT[1]) / PW) / 3 - 10
-	criar("UIGridLayout", {
-		CellSize = UDim2.fromOffset(largCard, largCard * CH / CW),
-		CellPadding = UDim2.fromOffset(10, 10),
+	criar("UIListLayout", {
+		Padding = UDim.new(0,10),
 		SortOrder = Enum.SortOrder.LayoutOrder,
 		HorizontalAlignment = Enum.HorizontalAlignment.Center,
 		Parent = grade,
@@ -504,7 +515,7 @@ function PainelLoja.criar(pai: Instance)
 	for _, info in { { SETA_CIMA, -1, "SetaCima" }, { SETA_BAIXO, 1, "SetaBaixo" } } do
 		local p, s = R(info[1][1], info[1][2], info[1][3], info[1][4])
 		local b = criar("TextButton", { Name = info[3], Position = p, Size = s, BackgroundTransparency = 1, Text = "", Parent = painel })
-		Arte.icone(b, info[2] == -1 and "Cima" or "Baixo", 0.5, 0.5, 0.8, Color3.fromRGB(36, 83, 85))
+		Arte.icone(b, info[2] == -1 and "Cima" or "Baixo", 0.5, 0.5, 0.8, Color3.fromRGB(202, 206, 233))
 		b.Activated:Connect(function()
 			rolar(info[2])
 		end)
